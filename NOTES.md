@@ -2,6 +2,26 @@
 
 ## Agent handoff / active work (2026-10-15, latest)
 
+### >>> UPDATE 2026-11-26 (billie port started — read first) <<<
+
+**STATE: branch `billie-bringup`, scaffolding only. Nothing booted on billie.**
+- Cloned fresh (`git clone --depth 1`, main @ 45263be, 81 patches — README's
+  "0069" table is stale; 0070-0081 per the 2026-10-18 handoff below).
+  `tools/validate-repo.py` PASSES (81 patches contiguous, 15 py + 7 sh OK).
+  Toolchain present: aarch64-linux-gnu-gcc, mkbootimg, qemu-system-aarch64.
+- New `billie/` dir: README / HARDWARE / BRINGUP / dump.sh / billie.conf.example
+  / mkadt_billie.py. OBSERVED: mkadt_billie emits a valid ADT blob with
+  sweet-placeholder addresses (10100 B vs sweet 10088 B) and REFUSES to build
+  while any field is UNKNOWN (guard verified). GUESSES (not for images):
+  19.2 MHz timer / INTID 19, 8-core MPIDR map, sweet FB/UFS bases.
+- NEXT CONCRETE ACTION: on the billie phone, run `bash billie/dump.sh`
+  (recovery/adb, read-only) + pull stock boot.img/dtbo; fill billie.conf;
+  then milestone 1 (`fastboot boot` shim colour band, nothing flashed).
+  Open billie work: GICD/GICR, FB cont-splash addr, RAM banks + reserved-memory,
+  ufshc base, Himax SPI SE/pins/rail, SPMI PON map, RPMh LDO, MPIDR list.
+  XNU driver work (later): new Himax SPI touch (Goodix I2C not reusable),
+  SPMI keys + RPMh vote with new addresses, ADT constants swap.
+
 ### >>> UPDATE 2026-10-18 (read first, then the 10-17 handoff below) <<<
 
 **STATE at end of 2026-10-18 (evening):**

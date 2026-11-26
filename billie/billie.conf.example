@@ -1,0 +1,48 @@
+# Fill every UNKNOWN from billie/dumps/* + downstream DTS, then run:
+#   python3 billie/mkadt_billie.py billie/billie.conf out.adt --dump
+# Lines starting with # are comments. All addresses are hex.
+# GUESS values are marked and must be confirmed on hardware.
+
+# Kernel RAM (must avoid every reserved-memory carve-out)
+PHYS_BASE  UNKNOWN
+MEM_SIZE   UNKNOWN
+# GUESS until dumped (sweet highmem values, DO NOT USE for an image):
+# PHYS_BASE  0x100000000
+# MEM_SIZE   0xfcc00000
+
+# Interrupt controller (node compatible = "arm,gic-v3")
+GICD  UNKNOWN
+GICR  UNKNOWN
+# sweet reference: GICD 0x17a00000, GICR 0x17a60000
+
+# Timer (node arm,armv8-timer). GUESS: 19200000 / 19 (Qualcomm standard)
+TIMEBASE      UNKNOWN
+VTIMER_INTID  UNKNOWN
+
+# Framebuffer (cont_splash / splash reserved region)
+FB       UNKNOWN
+FB_SIZE  UNKNOWN
+FB_W     1080
+FB_H     2400
+FB_STRIDE 4320
+
+# UFS host (node ufshc)
+UFS       UNKNOWN
+UFS_SIZE  UNKNOWN
+# sweet reference: 0x01d84000 0x3000
+
+# CPU cores: list MPIDR Aff1 values from /cpus reg, one per line
+# sweet: 8 cores, MPIDR 0x81000n00. GUESS: 8 cores on billie too.
+CPUS  UNKNOWN
+
+# Touch (Himax HX83112F): GENI SPI SE index + base, reset/irq GPIOs, rail
+TOUCH_SE    UNKNOWN
+TOUCH_RAIL  UNKNOWN
+
+# Keys (SPMI PON/GPIO, SID + register)
+KEYS_PON  UNKNOWN
+
+# Identity (same as sweet: iPhone X userland)
+MODEL        iPhone10,3
+TARGET       D22AP
+COMPAT_EXTRA oneplus,billie
