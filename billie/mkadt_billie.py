@@ -5,6 +5,15 @@ Usage:  mkadt_billie.py billie/billie.conf OUT.adt [--dump]
 Refuses to emit an ADT while any required field is UNKNOWN.
 Address source: billie/dumps/* (see billie/dump.sh) + downstream DTS.
 NOT for phone images until every value is confirmed on hardware.
+
+Compatibility-alias strategy (OBSERVED from xnu/patches): the existing
+sweet kernel looks several nodes up BY NAME — /sweet-ufs (0028),
+name=sweet-fbcon (0003), IONameMatch xiaomi,sweet (0016 platform expert),
+qcom,kryo470 (0018 SweetCPU), sweet,display (0046 AppleCLCD). The billie
+ADT therefore reuses those lookup names with BILLIE register values, so
+the first XNU boot needs no kernel changes. The honest follow-up is XNU
+patch 0082 (billie match strings); behaviour is driven by reg values,
+not by these names.
 """
 import hashlib
 import os
@@ -109,7 +118,9 @@ def build(cfg, cpus):
         cpu_nodes.append(node(f'cpu{i}', [
             ph(),
             ('device_type', cstr('cpu')),
-            ('compatible', cstr('qcom,kryo560') + cstr('ARM,v8')),
+            # Alias: existing SweetCPU matches qcom,kryo470 (0018); the
+            # driver is driven by reg, clocks here are billie's.
+            ('compatible', cstr('qcom,kryo470') + cstr('ARM,v8')),
             ('reg', u32(hx(mpidr))),
             ('cpu-id', u32(i)),
             ('cluster-id', u32(0)),
@@ -148,19 +159,22 @@ def build(cfg, cpus):
         node('disp0', [
             ph(),
             ('device_type', cstr('display-subsystem')),
-            ('compatible', cstr('billie,display')),
+            # Alias: AppleCLCD matches sweet,display (0046).
+            ('compatible', cstr('sweet,display')),
             ('canvas-width', u32(1125)),
             ('canvas-height', u32(2436)),
         ])])
 
-    fbcon = node('billie-fbcon', [
+    # Node NAME must be sweet-fbcon: 0003 looks it up by name (values billie).
+    fbcon = node('sweet-fbcon', [
         ph(),
         ('reg', u64(fb, fb_size)),
         ('width', u32(fw)),
         ('height', u32(fh)),
         ('stride', u32(fst)),
     ])
-    ufs_node = node('billie-ufs', [
+    # Node NAME must be sweet-ufs: 0028 looks up path /sweet-ufs (values billie).
+    ufs_node = node('sweet-ufs', [
         ph(),
         ('compatible', cstr('qcom,ufshc')),
         ('reg', u64(ufs, ufs_size)),
@@ -176,9 +190,11 @@ def build(cfg, cpus):
     product = [node('product', [ph()] + product_props)] if product_props else []
     pram = node('pram', [ph(), ('reg', u64(panic_base) + u64(PANIC_LOG_SIZE))])
 
+    # xiaomi,sweet alias: SweetPlatformExpert + SweetCPU match it (0016/0018).
+    # oneplus,billie + qcom,sm6350 stay for identification; D22AP first for MG.
     return node('device-tree', [
         ph(),
-        ('compatible', cstr(target) + cstr(model) + cstr(extra) + cstr('qcom,sm6350') + cstr('AppleARM')),
+        ('compatible', cstr(target) + cstr(model) + cstr(extra) + cstr('xiaomi,sweet') + cstr('qcom,sm6350') + cstr('AppleARM')),
         ('model', cstr(model)),
         ('target-type', cstr(target[:3] if len(target) >= 3 else target)),
         ('target-sub-type', cstr(target)),

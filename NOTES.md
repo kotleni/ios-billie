@@ -4,7 +4,17 @@
 
 ### >>> UPDATE 2026-11-26 (billie port started — read first) <<<
 
-**STATE: branch `billie-bringup`, scaffolding only. Nothing booted on billie.**
+**STATE: MILESTONE 1 PASSED on billie hardware (2026-11-26).**
+- `fastboot boot billie/out/shim-boot-billie.img` accepted; phone showed RED
+  screen + readable text (FB 0xa0000000, 1080x2400 stride 4320 all correct).
+  OBSERVED from photo: `INITRD lo=AA3FE000 hi=AA3FE060`, `LOADER no SWEETXNU
+  payload` (expected), `UFS milestone 5 probe (read-only)`: ver=00000300,
+  cap=1587031F (identical to sweet), hce=1, TUR/CAP/LUN0/READ ok,
+  MBR AA55, GPT EFI, partitions (carrier/op2/rawdump/super/userdata…).
+  UFS probe works with ZERO changes. Phone reset via PSCI and booted to
+  Android — nothing flashed, Android intact.
+- NEXT: billie XNU — platform-expert match + fbcon node name + cpu compatible
+  (sweet binary won't match billie ADT), then CI build and ADT boot test.
 - Cloned fresh (`git clone --depth 1`, main @ 45263be, 81 patches — README's
   "0069" table is stale; 0070-0081 per the 2026-10-18 handoff below).
   `tools/validate-repo.py` PASSES (81 patches contiguous, 15 py + 7 sh OK).
