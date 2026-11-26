@@ -38,9 +38,9 @@
   video-mode DSC Tianma panel (active per cmdline). Keys: PM6350 SID0 PON@800
   + gpio-keys. GAPS: RPMh vote target for touch/panel rail (in-cell, panel-powered).
 - `billie/billie.conf` filled; `mkadt_billie.py` emits valid 10100 B billie ADT.
-- NEXT: milestone 1 — billie shim (shim.c hardcodes sweet GIC/FB; GIC matches,
-  FB needs 0xa0000000 + billie MMU map), `fastboot boot` colour band, no flash.
-  Then ADT boot test (cpus=1) with existing sweet XNU + billie ADT.
+- NEXT: boot `billie/out/shim-boot-billie.img` via `fastboot boot` (milestone 1:
+  expect RED screen + SHIM/LOADER/UFS lines, UFS probe of 0x1d84000, reset
+  after ~15 s + 20 s). Then ADT boot test (cpus=1) with existing sweet XNU.
 
 ### >>> UPDATE 2026-10-18 (read first, then the 10-17 handoff below) <<<
 
