@@ -22,6 +22,26 @@
   XNU driver work (later): new Himax SPI touch (Goodix I2C not reusable),
   SPMI keys + RPMh vote with new addresses, ADT constants swap.
 
+**STATE: branch `billie-bringup`. Live billie dumps in hand, first billie ADT built.**
+- 2026-11-26 session: phone in fastboot (serial 0362dc38 — kept out of git),
+  unlocked; `fastboot reboot recovery` into installed Lineage recovery (root adb).
+- Pulled to `backup/billie/` (git-ignored): live FDT (510 KB) + decoded DTS
+  (22646 lines), iomem, interrupts, cmdline; partition backups persist,
+  modemst1/2, fsg, fsc, boot_a/b (100 MB each), dtbo_a/b, vbmeta_a.
+  Active slot `_a`; `boot_a.img` unpacked (dtb+kernel+ramdisk) for the shim.
+- OBSERVED (live DT, see `billie/HARDWARE.md`): GICD/GICR 0x17a00000/0x17a60000
+  and timer 19.2 MHz / INTID 19 and UFSHCI 0x1d84000 — ALL IDENTICAL to sweet.
+  DIFFERENT: FB cont_splash 0xa0000000 (35 MB, was 0x9c000000); RAM banks
+  0x80000000+0x3cc00000 / 0x100000000+0x100000000 / 0xc0000000+0x40000000;
+  XNU window 0x100000000+0xf6000000 (sweet's 0xfcc00000 would overlap reserved
+  0x1f6b00000 by ~56 MB). Touch: GENI spi@880000, hx83112f in-cell 1080x2400,
+  video-mode DSC Tianma panel (active per cmdline). Keys: PM6350 SID0 PON@800
+  + gpio-keys. GAPS: RPMh vote target for touch/panel rail (in-cell, panel-powered).
+- `billie/billie.conf` filled; `mkadt_billie.py` emits valid 10100 B billie ADT.
+- NEXT: milestone 1 — billie shim (shim.c hardcodes sweet GIC/FB; GIC matches,
+  FB needs 0xa0000000 + billie MMU map), `fastboot boot` colour band, no flash.
+  Then ADT boot test (cpus=1) with existing sweet XNU + billie ADT.
+
 ### >>> UPDATE 2026-10-18 (read first, then the 10-17 handoff below) <<<
 
 **STATE at end of 2026-10-18 (evening):**

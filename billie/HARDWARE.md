@@ -28,18 +28,18 @@ UNKNOWN = must be dumped from the phone (see dump.sh).
   before first boot (Redmi Note 12 precedent: payload hidden in kernel
   image when the bootloader drops the ramdisk).
 
-## Address table (all UNKNOWN until dumped)
+## Address table (OBSERVED 2026-11-26 from live FDT unless noted)
 
-| Symbol | sweet (reference) | billie | Source when filled |
+| Symbol | sweet (reference) | billie (OBSERVED) | Source |
 |---|---|---|---|
-| FB (cont splash) | 0x9c000000, 1080x2400, stride 4320 | UNKNOWN | live FDT `cont_splash`/`splash`/`simple-framebuffer` |
-| RAM banks | 0x80000000+2G, 0x100000000+0xfcc00000 | UNKNOWN | live FDT `memory` + `reserved-memory` |
-| GICD / GICR | 0x17a00000 / 0x17a60000 | UNKNOWN | node `compatible = "arm,gic-v3"` |
-| Timer freq / vtimer INTID | 19.2 MHz / INTID 19 (Group 1) | UNKNOWN (GUESS 19.2 MHz / 19) | `arm,armv8-timer` node; verify with shim IRQ probe |
-| UFSHCI (`ufshc`) + PHY | 0x01d84000 + phy | UNKNOWN | node `ufshc`; check ABL leaves link up |
-| Touch SPI SE + IRQ/GPIO | GENI SE7 I2C 0xa84000, slave 0x5d (sweet) | UNKNOWN SE index + SPI pins | downstream `hx83112f` node + `tlmm` |
-| Keys (PON/GPIO, SPMI SID) | PM6150 PON 0x810 SID0, PM6150L GPIO2 SID4 0xc110 | UNKNOWN | downstream `spmi`/`pon` nodes |
-| RPMh touch-rail vote | PM6150L LDO11 (sweet) | UNKNOWN LDO | downstream regulator nodes |
+| FB (cont splash) | 0x9c000000, 1080x2400, stride 4320 | **0xa0000000, 0x2300000 (35 MB), 1080x2400, video mode** | `cont_splash_region` + `hx83112_fhd_video_tianma` (`dsi_video_mode`, DSC) |
+| RAM banks | 0x80000000+2G, 0x100000000+0xfcc00000 | **0x80000000+0x3cc00000, 0x100000000+0x100000000, 0xc0000000+0x40000000**; XNU window **0x100000000+0xf6000000** (ends 0x1f6000000, 11 MB below reserved 0x1f6b00000; sweet's 0xfcc00000 would overlap ~56 MB) | `/memory` + `/reserved-memory` + `/proc/iomem` |
+| GICD / GICR | 0x17a00000 / 0x17a60000 | **0x17a00000 / 0x17a60000, stride 0x20000, 1 region — identical** | `interrupt-controller@17a00000` |
+| Timer freq / vtimer INTID | 19.2 MHz / INTID 19 (Group 1) | **19200000 Hz / INTID 19 — identical** (`arch_timer` live on GICv3 IRQ 19) | `arm,armv8-timer` + `/proc/interrupts` |
+| UFSHCI (`ufshc`) + PHY | 0x01d84000 + phy | **0x1d84000 (+ICE 0x1d90000), bootdevice=1d84000.ufshc — identical** | `ufshc@1d84000` + cmdline |
+| Touch SPI SE + IRQ/GPIO | GENI SE7 I2C 0xa84000, slave 0x5d (sweet) | **GENI `spi@880000` (se 0x880000), `himax_ts@0` hx83112f, in-cell, 1080x2400, irq TLMM 0x16, reset 0x15, cs 0x03, 10 MHz cpha** | `spi@880000/himax_ts@0`, `qcom,spi-touch-active="himax,hxcommon"` |
+| Keys (PON/GPIO, SPMI SID) | PM6150 PON 0x810 SID0, PM6150L GPIO2 SID4 0xc110 | **PM6350 SID0 `power-on@800` (kpdpwr/resin); volume via `gpio-keys` (TLMM; vol_down code 0x72)** | `qcom,pm6350@0` + `gpio-keys` |
+| RPMh touch-rail vote | PM6150L LDO11 (sweet) | **TBD — in-cell, no Vreg in himax node; panel-powered via pm6150l@5 amoled lab/ibb**; resolve from downstream kernel source | gap, not ADT-blocking |
 | MPIDR Aff1 map | 0x81000n00 (sweet, 8 cores) | UNKNOWN | `/cpus` `reg` values |
 
 ## What carries over unchanged (OBSERVED in repo)
