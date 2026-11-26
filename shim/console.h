@@ -1,7 +1,11 @@
 #pragma once
 #include <stdint.h>
 
-#define FB_BASE		0x9c000000UL	/* reserved-memory cont_splash_region */
+/* Board framebuffer (reserved-memory cont_splash_region). Override with
+ * -DFB_BASE=... for non-sweet boards (billie: 0xa0000000). */
+#ifndef FB_BASE
+#define FB_BASE		0x9c000000UL
+#endif
 #define FB_W		1080
 #define FB_H		2400
 #define FB_STRIDE	(FB_W * 4)	/* a8r8g8b8, matches mainline simplefb */

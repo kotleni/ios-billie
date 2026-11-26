@@ -387,9 +387,13 @@ void shim_main(uint64_t dtb)
 	stage = "ufs";
 	test_ufs();
 	con_skip();
-	/* Keep the probe results on screen (later tests clear it); reset after 3 min. */
+	/* Keep the probe results on screen (later tests clear it); reset after 3 min.
+	 * Override with -DUFS_PROBE_WAIT_MS=... (billie bring-up uses 15 s). */
+#ifndef UFS_PROBE_WAIT_MS
+#define UFS_PROBE_WAIT_MS 180000
+#endif
 	con_str("UFS", "probe done, reset in ~3 min");
-	delay_ms(180000);
+	delay_ms(UFS_PROBE_WAIT_MS);
 	reset(20);
 
 	stage = "fill off";

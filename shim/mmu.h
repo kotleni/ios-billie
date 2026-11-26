@@ -1,7 +1,11 @@
 #pragma once
 #include <stdint.h>
 
+/* Same framebuffer as console.h FB_BASE; separate define for the MMU map.
+ * Override with -DFB_PHYS=... for non-sweet boards. */
+#ifndef FB_PHYS
 #define FB_PHYS	0x9c000000UL
+#endif
 
 struct mmu_info {
 	uint64_t img_lo, img_hi, ttbr;
